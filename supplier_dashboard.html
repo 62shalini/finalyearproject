@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Requests Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-light: #93c5fd;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-light: #f3f4f6;
+            --gray-medium: #e5e7eb;
+            --gray-dark: #6b7280;
+            --text-dark: #1f2937;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9fafb;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        h1 {
+            color: var(--text-dark);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        thead {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--gray-medium);
+            color: var(--text-dark);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: var(--gray-light);
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-sent {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-disabled {
+            color: var(--gray-dark);
+            cursor: default;
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-medium);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-medium);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-dark);
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--gray-medium);
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .search-filter {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clipboard-list"></i> Stock Requests</h1>
+            <div class="search-filter">
+                <input type="text" class="search-box" placeholder="Search requests...">
+                <select class="filter-select">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="sent">Sent</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            {% if requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Stock Item</th>
+                        <th>Quantity</th>
+                        <th>Request Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests %}
+                    <tr>
+                        <td>{{ r[1] }}</td>
+                        <td>{{ r[2] }}</td>
+                        <td>{{ r[3] }}</td>
+                        <td>{{ r[4] }}</td>
+                        <td>
+                            <span class="status status-{{ r[5].lower() }}">
+                                <i class="fas fa-{% if r[5] == 'Pending' %}clock{% else %}check-circle{% endif %}"></i>
+                                {{ r[5] }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r[5] == 'Pending' %}
+                            <a href="/send_stock/{{ r[0] }}/{{ r[6] }}/{{ r[3] }}" class="btn btn-primary">
+                                <i class="fas fa-truck"></i> Send Stock
+                            </a>
+                            {% else %}
+                            <span class="btn-disabled">
+                                <i class="fas fa-check"></i> Sent
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Stock Requests Found</h3>
+                <p>There are currently no pending stock requests</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Simple search functionality
+        const searchBox = document.querySelector('.search-box');
+        const filterSelect = document.querySelector('.filter-select');
+        const tableRows = document.querySelectorAll('tbody tr');
+        
+        function filterRequests() {
+            const searchTerm = searchBox.value.toLowerCase();
+            const filterValue = filterSelect.value.toLowerCase();
+            
+            tableRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const status = row.querySelector('.status').textContent.toLowerCase();
+                let rowMatches = true;
+                
+                // Search term matching
+                if (searchTerm) {
+                    rowMatches = Array.from(cells).some(cell => 
+                        cell.textContent.toLowerCase().includes(searchTerm)
+                }
+                
+                // Status filter matching
+                if (filterValue !== 'all' && rowMatches) {
+                    rowMatches = status.includes(filterValue);
+                }
+                
+                row.style.display = rowMatches ? '' : 'none';
+            });
+        }
+        
+        searchBox.addEventListener('input', filterRequests);
+        filterSelect.addEventListener('change', filterRequests);
+    </script>
+</body>
+</html>

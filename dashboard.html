@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Dashboard</title>
+
+</head>
+<body>
+    <h2>All Product Details</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Image</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Product ID</th>
+                <th>Expiry</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stock in stocks %}
+            <tr>
+                <td>{{ stock[0] }}</td>
+                <td>{{ stock[1] }}</td>
+                <td><img src="{{ stock[2] }}" alt="Image" width="50" height="50"></td>
+                <td>{{ stock[3] }}</td>
+                <td>{{ stock[4] }}</td>
+                <td>{{ stock[5] }}</td>
+                <td>{{ stock[6] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="chart-container">
+        <h2>Stock Quantity by Product</h2>
+        <canvas id="productChart"></canvas>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('productChart').getContext('2d');
+        const productChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ names | safe }},
+                datasets: [{
+                    label: 'Available Quantity',
+                    data: {{ quantities | safe }},
+                    backgroundColor: '#4285f4',
+                    borderColor: '#3367d6',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | Stock List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f9fafb;
+            --gray-light: #e5e7eb;
+            --gray-medium: #9ca3af;
+            --gray-dark: #6b7280;
+            --text-dark: #111827;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        h1 {
+            color: var(--text-dark);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+            padding: 0.75rem 1.25rem;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 15px center;
+            background-size: 20px;
+            padding-left: 45px;
+        }
+        
+        .filter-select {
+            padding: 0.75rem 1.25rem;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+            min-width: 200px;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        thead {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        th:first-child {
+            border-top-left-radius: 12px;
+        }
+        
+        th:last-child {
+            border-top-right-radius: 12px;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: rgba(79, 70, 229, 0.03);
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--gray-light);
+            background-color: var(--light);
+            padding: 4px;
+        }
+        
+        .stock-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .low-stock {
+            color: var(--warning);
+        }
+        
+        .out-of-stock {
+            color: var(--danger);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+        }
+        
+        .btn-disabled {
+            background-color: var(--gray-light);
+            color: var(--gray-medium);
+            cursor: not-allowed;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-dark);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-light);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .page-item {
+            display: inline-flex;
+        }
+        
+        .page-link {
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            background-color: white;
+            color: var(--primary);
+            text-decoration: none;
+            border: 1px solid var(--gray-light);
+            transition: all 0.2s;
+        }
+        
+        .page-link:hover, .page-link.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-box, .filter-select {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-boxes"></i>
+                Inventory Stock List
+            </h1>
+            <div class="search-filter">
+                <input type="search" class="search-box" placeholder="Search inventory...">
+                <select class="filter-select">
+                    <option value="all">All Items</option>
+                    <option value="available">Available</option>
+                    <option value="low">Low Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            {% if stocks %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Image</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in stocks %}
+                    <tr>
+                        <td>{{ s[1] }}</td>
+                        <td>
+                            <img src="{{ s[2] if s[2] else 'https://via.placeholder.com/60?text=No+Image' }}" 
+                                 alt="{{ s[1] }}" 
+                                 class="product-image"
+                                 onerror="this.src='https://via.placeholder.com/60?text=Image+Error'">
+                        </td>
+                        <td>
+                            <div class="stock-status">
+                                {{ s[3] }}
+                                {% if s[3] <= 0 %}
+                                    <i class="fas fa-times-circle out-of-stock"></i>
+                                {% elif s[3] <= 5 %}
+                                    <i class="fas fa-exclamation-circle low-stock"></i>
+                                {% else %}
+                                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>₹{{ "%.2f"|format(s[4]) }}</td>
+                        <td>
+                            {% if s[3] > 0 %}
+                            <a href="/send_request/{{ s[0] }}" class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i> Request
+                            </a>
+                            <a href="/query" class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i> Qury
+                            </a>
+                            {% else %}
+                            <span class="btn btn-disabled">
+                                <i class="fas fa-ban"></i> Unavailable
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Inventory Items Found</h3>
+                <p>There are currently no items in stock</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="pagination">
+            <div class="page-item">
+                <a href="#" class="page-link"><i class="fas fa-chevron-left"></i></a>
+            </div>
+            <div class="page-item">
+                <a href="#" class="page-link active">1</a>
+            </div>
+            <div class="page-item">
+                <a href="#" class="page-link">2</a>
+            </div>
+            <div class="page-item">
+                <a href="#" class="page-link">3</a>
+            </div>
+            <div class="page-item">
+                <a href="#" class="page-link"><i class="fas fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Search functionality
+        const searchBox = document.querySelector('.search-box');
+        const filterSelect = document.querySelector('.filter-select');
+        const tableRows = document.querySelectorAll('tbody tr');
+        
+        function filterInventory() {
+            const searchTerm = searchBox.value.toLowerCase();
+            const filterValue = filterSelect.value.toLowerCase();
+            
+            tableRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const quantity = parseInt(row.querySelector('.stock-status').textContent.trim());
+                let rowMatches = true;
+                
+                // Search term matching
+                if (searchTerm) {
+                    rowMatches = Array.from(cells).some(cell => 
+                        cell.textContent.toLowerCase().includes(searchTerm)
+                    );
+                }
+                
+                // Stock filter matching
+                if (filterValue !== 'all' && rowMatches) {
+                    if (filterValue === 'available' && quantity <= 0) rowMatches = false;
+                    if (filterValue === 'low' && (quantity > 5 || quantity <= 0)) rowMatches = false;
+                    if (filterValue === 'out' && quantity > 0) rowMatches = false;
+                }
+                
+                row.style.display = rowMatches ? '' : 'none';
+            });
+        }
+        
+        searchBox.addEventListener('input', filterInventory);
+        filterSelect.addEventListener('change', filterInventory);
+        
+        // Image error handling fallback
+        document.querySelectorAll('.product-image').forEach(img => {
+            img.addEventListener('error', function() {
+                this.src = 'https://via.placeholder.com/60?text=Image+Error';
+            });
+        });
+    </script>
+</body>
+</html>

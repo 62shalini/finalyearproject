@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Request Form</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --gray-light: #f3f4f6;
+            --gray-medium: #e5e7eb;
+            --gray-dark: #6b7280;
+            --text-dark: #1f2937;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .request-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .request-header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .request-header h2 {
+            color: var(--text-dark);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .request-header p {
+            color: var(--gray-dark);
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-medium);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: var(--gray-light);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            background-color: white;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 38px;
+            color: var(--gray-dark);
+        }
+        
+        .form-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray-dark);
+        }
+        
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 480px) {
+            .request-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="request-card">
+        <div class="request-header">
+            <h2><i class="fas fa-box-open"></i> Supply Request</h2>
+            <p>Please fill in the details below</p>
+        </div>
+        
+        <form method="post" id="supplyForm">
+            <div class="form-group">
+                <label for="quantity" class="form-label">Quantity Needed</label>
+                <input type="number" 
+                       id="quantity" 
+                       name="quantity" 
+                       class="form-control" 
+                       placeholder="Enter quantity"
+                       min="1"
+                       required>
+                <i class="fas fa-cubes input-icon"></i>
+            </div>
+            
+            <div class="form-group">
+                <label for="supply_date" class="form-label">Required Delivery Date</label>
+                <input type="date" 
+                       id="supply_date" 
+                       name="supply_date" 
+                       class="form-control"
+                       min="{{ today }}"
+                       required>
+                <i class="fas fa-calendar-day input-icon"></i>
+            </div>
+            
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-paper-plane"></i> Submit Request
+            </button>
+        </form>
+        
+        <div class="form-footer">
+            Need help? <a href="/contact">Contact our support team</a>
+        </div>
+    </div>
+
+    <script>
+        // Form submission handler
+        const form = document.getElementById('supplyForm');
+        form.addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+        });
+        
+        // Set minimum date to today
+        document.getElementById('supply_date').min = new Date().toISOString().split("T")[0];
+        
+        // Quantity validation
+        const quantityInput = document.getElementById('quantity');
+        quantityInput.addEventListener('change', function() {
+            if (this.value < 1) {
+                this.setCustomValidity('Quantity must be at least 1');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    </script>
+</body>
+</html>

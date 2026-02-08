@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if update %}Update{% else %}Add{% endif %} Stock | Inventory Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --danger: #ff3333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+        
+        h2 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        h2 i {
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f0f4ff;
+        }
+        
+        .preview-image {
+            margin-top: 1rem;
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 5px;
+            display: {% if update and stock[2] %}block{% else %}none{% endif %};
+        }
+        
+        .form-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+        
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>
+            <i class="fas fa-{% if update %}edit{% else %}plus-circle{% endif %}"></i>
+            {% if update %}Update{% else %}Add{% endif %} Stock Item
+        </h2>
+        
+        <form method="post" id="stockForm">
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" name="name" value="{{ stock[1] if update else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="image">Image URL</label>
+                <input type="url" id="image" name="image" value="{{ stock[2] if update else '' }}" 
+                       placeholder="https://example.com/image.jpg" onchange="updatePreview()">
+                <img id="imagePreview" src="{{ stock[2] if update else '' }}" alt="Product Preview" class="preview-image">
+            </div>
+            
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" min="0" step="1" 
+                       value="{{ stock[3] if update else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="price">Price (₹)</label>
+                <input type="number" id="price" name="price" min="0" step="0.01" 
+                       value="{{ stock[4] if update else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="product_id">Product ID/SKU</label>
+                <input type="text" id="product_id" name="product_id" 
+                       value="{{ stock[5] if update else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="expiry">Expiry Date</label>
+                <input type="date" id="expiry" name="expiry" 
+                       value="{{ stock[6] if update else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">Select Category</option>
+                    <option value="electronics" {% if update and stock[7] == 'electronics' %}selected{% endif %}>Electronics</option>
+                    <option value="clothing" {% if update and stock[7] == 'clothing' %}selected{% endif %}>Clothing</option>
+                    <option value="groceries" {% if update and stock[7] == 'groceries' %}selected{% endif %}>Groceries</option>
+                    <option value="furniture" {% if update and stock[7] == 'furniture' %}selected{% endif %}>Furniture</option>
+                    <option value="other" {% if update and stock[7] == 'other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3">{{ stock[8] if update else '' }}</textarea>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-{% if update %}save{% else %}plus{% endif %}"></i>
+                    {% if update %}Update{% else %}Add{% endif %} Stock
+                </button>
+                <a href="/view" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Inventory
+                </a>
+                <a href="/view_users" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Details
+                </a>
+            </div>
+        </form>
+        
+        <div class="form-footer">
+            <a href="/admin_login">
+                <i class="fas fa-arrow-left"></i> Back to Inventory
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function updatePreview() {
+            const imageUrl = document.getElementById('image').value;
+            const preview = document.getElementById('imagePreview');
+            
+            if (imageUrl) {
+                preview.src = imageUrl;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+        
+        // Initialize preview on page load if there's an image
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if update and stock[2] %}
+                updatePreview();
+            {% endif %}
+        });
+    </script>
+</body>
+</html>
